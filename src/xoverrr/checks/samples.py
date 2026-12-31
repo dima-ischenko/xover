@@ -25,7 +25,7 @@ def run_samples(
     source_table: DataReference,
     target_table: DataReference,
     date_column: Optional[str],
-    update_column: Optional[str],
+    update_columns: Tuple[Optional[str], Optional[str]],
     start_date: Optional[str],
     end_date: Optional[str],
     chunk_size_days: Optional[int],
@@ -98,7 +98,7 @@ def run_samples(
         source_only_cols=source_only_cols,
         target_only_cols=target_only_cols,
         date_column=date_column,
-        update_column=update_column,
+        update_columns=update_columns,
         start_date=start_date,
         end_date=end_date,
         chunk_size_days=chunk_size_days,
@@ -268,7 +268,7 @@ def _run_samples_iterative(
     source_only_cols: List[str],
     target_only_cols: List[str],
     date_column: Optional[str],
-    update_column: Optional[str],
+    update_columns: Tuple[Optional[str], Optional[str]],
     start_date: Optional[str],
     end_date: Optional[str],
     chunk_size_days: Optional[int],
@@ -277,6 +277,7 @@ def _run_samples_iterative(
     max_examples: Optional[int],
     hash_pct: Optional[int],
 ) -> Tuple[str, Optional[str], Optional[CheckStats], Optional[CheckDetails]]:
+    source_update, target_update = update_columns
     examples_limit = max_examples or ct.DEFAULT_MAX_EXAMPLES
     acc = PairCheckAccumulator(examples_limit)
     source_query, source_params = None, None
@@ -291,7 +292,7 @@ def _run_samples_iterative(
             source_columns_meta,
             common_cols,
             date_column,
-            update_column,
+            source_update,
             chunk_start,
             chunk_end,
             exclude_recent_hours,
@@ -306,7 +307,7 @@ def _run_samples_iterative(
             target_columns_meta,
             common_cols,
             date_column,
-            update_column,
+            target_update,
             chunk_start,
             chunk_end,
             exclude_recent_hours,
@@ -320,7 +321,7 @@ def _run_samples_iterative(
 
         source_data = prepare_dataframe(source_data)
         target_data = prepare_dataframe(target_data)
-        if update_column and exclude_recent_hours:
+        if (source_update or target_update) and exclude_recent_hours:
             source_data, target_data = clean_recently_changed_data(
                 source_data, target_data, key_columns
             )

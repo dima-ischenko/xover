@@ -243,7 +243,7 @@ result = checker.check_samples(
 | `date_column` | No | `None` | Column used for `date_range` and chunking. Required if either of those is set. |
 | `date_range` | No | `None` | `(start, end)` as `YYYY-MM-DD`. Either bound may be omitted unless chunking is used. |
 | `chunk_size_days` | No | `None` | Divides the range into windows of *N* days. Requires both bounds and `date_column`. Must be greater than 0. |
-| `update_column` | No | `None` | Timestamp used with `exclude_recent_hours`. Keys marked `xrecently_changed = 'y'` are excluded from both sides. Ignored if no hour window is active. |
+| `update_column` | No | `None` | Timestamp used with `exclude_recent_hours`. Pass a single name for both tables or a `(source, target)` pair, e.g. `("edited_at", "loaded_at")`. Use `("edited_at", None)` for source only or `(None, "loaded_at")` for target only. Keys marked `xrecently_changed = 'y'` are excluded from both sides. Ignored if no hour window is active. |
 | `exclude_recent_hours` | No | constructor default (`24`) | Hours used with `update_column`. `None` or `0` falls back to the constructor. To disable the window, set the constructor default to `None` and omit this argument. |
 | `exclude_columns` | No | `None` (`[]`) | Columns to omit. Primary-key columns named here are nevertheless retained. |
 | `include_columns` | No | `None` (`[]`) | If set, only these columns and the primary key are compared. |
