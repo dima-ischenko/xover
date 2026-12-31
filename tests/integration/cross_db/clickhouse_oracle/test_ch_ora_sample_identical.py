@@ -65,7 +65,12 @@ class TestClickHouseOracleIdenticalData:
 
         yield
 
-    def test_identical_data_sample_check(self, clickhouse_engine, oracle_engine):
+    @pytest.mark.parametrize(
+        'update_column', ['updated_at', ('updated_at', None), (None, 'updated_at')]
+    )
+    def test_identical_data_sample_check(
+        self, clickhouse_engine, oracle_engine, update_column
+    ) -> None:
         """
         Test sample check between identical data in ClickHouse and Oracle.
         """
@@ -81,7 +86,7 @@ class TestClickHouseOracleIdenticalData:
             source_table=DataReference(table_name, 'test'),
             target_table=DataReference(table_name, 'test'),
             date_column='transaction_date',
-            update_column='updated_at',
+            update_column=update_column,
             date_range=('2024-01-01', '2024-01-05'),
             exclude_recent_hours=24,
             tolerance_pct=0.0,

@@ -218,7 +218,7 @@ class DataQualityChecker:
         target_table: DataReference,
         check_name: Optional[str] = None,
         date_column: Optional[str] = None,
-        update_column: Optional[str] = None,
+        update_column: Optional[Union[str, Tuple[Optional[str], Optional[str]]]] = None,
         date_range: Optional[Tuple[Optional[str], Optional[str]]] = None,
         chunk_size_days: Optional[int] = None,
         exclude_columns: Optional[List[str]] = None,
@@ -240,6 +240,9 @@ class DataQualityChecker:
                 Source table to check.
             target_table: `DataReference`
                 Target table to check.
+            update_column : str or (source_column, target_column), optional
+                Timestamp for recent-row exclusion. A string applies to both
+                sides. Use None in a pair to skip that side's timestamp.
             custom_primary_key : `List[str]`
                 Primary-key columns for the check.
             exclude_columns : `Optional[List[str]] = None`
@@ -259,6 +262,17 @@ class DataQualityChecker:
         self._require_target_engine()
         validate_date_window_args(date_column, date_range, chunk_size_days)
 
+        if isinstance(update_column, tuple):
+            if len(update_column) != 2 or not all(
+                col is None or isinstance(col, str) for col in update_column
+            ):
+                raise ValueError(
+                    'update_column must be a pair of strings or None values'
+                )
+            update_columns = update_column
+        else:
+            update_columns = (update_column, update_column)
+
         exclude_hours = exclude_recent_hours or self.default_exclude_recent_hours
         hash_pct = normalize_hash_pct(hash_pct)
         start_date, end_date = unpack_date_range(date_range)
@@ -276,7 +290,7 @@ class DataQualityChecker:
                 source_table=source_table,
                 target_table=target_table,
                 date_column=date_column,
-                update_column=update_column,
+                update_columns=update_columns,
                 start_date=start_date,
                 end_date=end_date,
                 chunk_size_days=chunk_size_days,
